@@ -10,9 +10,9 @@ from pygame.locals import *
 pygame.init()
 framePerSec = pygame.time.Clock()
 
-smallFont = pygame.font.Font(None, 22)
+
 standardFont = pygame.font.Font(None, 36)
-titleFont = pygame.font.Font(None, 78)
+
 
 
 # Global Variables & Constants ==================================================================================================
@@ -66,21 +66,18 @@ class Button:
             currentColour = self.colour
 
         pygame.draw.rect(screen, currentColour, self.rect)
-        
         # Render text
         textSurface = standardFont.render(self.text, True, (255,255,255))
         textRect = textSurface.get_rect(center=self.rect.center)
         screen.blit(textSurface, textRect)
 
     def checkClick(self, event):
-        # Return True if button is clicked
         if event.type == pygame.MOUSEBUTTONDOWN and self.rect.collidepoint(event.pos):
             print("working")
             return True
         return False
 
     def checkHover(self):
-        # Check if mouse is hovering over button
         self.isHovered = self.rect.collidepoint(pygame.mouse.get_pos())
 
 #Object Creation and Game Loop
@@ -88,9 +85,10 @@ startButton = Button(300, 200, 200, 50, "Start Game")
 rollButton = Button(690,480,80,80,"Roll")
 gameDice = Dice(690,50,80,80,"0")
 gameBoard = Image(400,300,"Game Board.png")
-while True:
-    screen.fill((0,0,0))  # Clear the screen
 
+while True:
+    screen.fill((0,0,0))
+    
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
@@ -111,7 +109,7 @@ while True:
         screen.blit(gameBoard.surf,gameBoard.rect)
         if rollButton.checkClick(event):
             gameDice.roll()
-            time.sleep(0.5)
+            time.sleep(0.3)
     
             
     pygame.display.update()
