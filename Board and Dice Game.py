@@ -9,19 +9,16 @@ from pygame.locals import *
 # Library Initialisation ========================================================================================================
 pygame.init()
 framePerSec = pygame.time.Clock()
-
-
 standardFont = pygame.font.Font(None, 36)
-
-
-
 # Global Variables & Constants ==================================================================================================
-FPS = 60
+
 HEIGHT = 500
 WIDTH = 900
 
 START = pygame.event.custom_type()
 gameStart = False
+hasMovedUpThisTurn = False
+direction = 1
 
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Pygame Board Game")
@@ -73,19 +70,26 @@ class Button:
 
     def checkClick(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and self.rect.collidepoint(event.pos):
-            print("working")
             return True
         return False
 
     def checkHover(self):
         self.isHovered = self.rect.collidepoint(pygame.mouse.get_pos())
 
+class Player:
+    def __init__(self,x,y):
+        self.pos = [x,y]
+        self.surf = pygame.Surface((20,20))
+        self.surf.fill((255,0,0))
+        self.rect = self.surf.get_rect(center = (self.pos[0], self.pos[1]))
+        
+    
 #Object Creation and Game Loop
 startButton = Button(300, 200, 200, 50, "Start Game")
 rollButton = Button(690,480,80,80,"Roll")
 gameDice = Dice(690,50,80,80,"0")
 gameBoard = Image(400,300,"Game Board.png")
-
+player1 = Player(125,425)
 while True:
     screen.fill((0,0,0))
     
@@ -107,10 +111,32 @@ while True:
         rollButton.draw(screen)
         gameDice.draw(screen)
         screen.blit(gameBoard.surf,gameBoard.rect)
+        screen.blit(player1.surf,player1.rect)
         if rollButton.checkClick(event):
             gameDice.roll()
             time.sleep(0.3)
-    
+            for i in range(0, int(gameDice.text)): #125 and 675 are the co-ords of the centres of the edge spaces of the board
+                if (player1.pos[0] == 125 or player1.pos[0] == 675) and (not hasMovedUpThisTurn) and not ((player1.pos[0] == 125) and (player1.pos[1] == 425)) and not ((player1.pos[0] == 125) and (player1.pos[1] == 175)):
+                    hasMovedUpThisTurn = True
+                    direction *= -1
+                    player1.pos[1] -= 50
+                else:
+                    if (player1.pos[0] == 125) and (player1.pos[1] == 175):
+                        direction *= -1 #To rebound the player so extra dice rolls send them backwards
+                    player1.pos[0] += 50 * direction
+                    hasMovedUpThisTurn = False
+                screen.fill((0,0,0))
+                rollButton.draw(screen)
+                gameDice.draw(screen)
+                screen.blit(gameBoard.surf,gameBoard.rect)
+                
+                player1.rect = player1.surf.get_rect(center = (player1.pos[0], player1.pos[1]))
+                screen.blit(player1.surf,player1.rect)
+                pygame.display.update()
+                time.sleep(0.3)
+            if player1.pos[1] == 175 : #To make sure they keep going the right way
+                direction = -1
             
+    
     pygame.display.update()
     framePerSec.tick(20)
